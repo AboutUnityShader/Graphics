@@ -170,6 +170,8 @@ namespace UnityEngine.Rendering.HighDefinition
 
         List<ProfilingSampler> m_RecordedSamplers = new List<ProfilingSampler>();
 
+        public static bool allowDebugMaterialSamplerOverride = UnityEngine.SystemInfo.hasMaterialSamplerOverride;
+
         // Accumulate values to avg over one second.
         class AccumulatedTiming
         {
@@ -274,6 +276,13 @@ namespace UnityEngine.Rendering.HighDefinition
             internal int debugCameraToFreezeEnumIndex;
             internal int volumeComponentEnumIndex;
             internal int volumeCameraEnumIndex;
+            internal int filterModeOverrideIndex;
+
+            private MaterialSamplerOverride m_MaterialDebugSamplerOverride = new MaterialSamplerOverride() { mipBias = 0.0f };
+            public ref MaterialSamplerOverride GetMaterialDebugSamplerOverride()
+            {
+                return ref m_MaterialDebugSamplerOverride;
+            }
 
             // When settings mutually exclusives enum values, we need to reset the other ones.
             internal void ResetExclusiveEnumIndices()
@@ -287,6 +296,7 @@ namespace UnityEngine.Rendering.HighDefinition
                 gBufferEnumIndex = 0;
                 lightingFulscreenDebugModeEnumIndex = 0;
                 renderingFulscreenDebugModeEnumIndex = 0;
+                filterModeOverrideIndex = 0;
             }
         }
         DebugData m_Data;
@@ -990,6 +1000,59 @@ namespace UnityEngine.Rendering.HighDefinition
                     }
                 });
             }
+
+            if (allowDebugMaterialSamplerOverride)
+            {
+                list.Add(
+                    new DebugUI.BoolField
+                    {
+                        displayName = "Override Material Texture Mip Bias",
+                        getter = ()      => data.GetMaterialDebugSamplerOverride().GetFlag(SamplerOverrideFlags.MipBias),
+                        setter = (value) => data.GetMaterialDebugSamplerOverride().SetFlag(SamplerOverrideFlags.MipBias, value),
+                        onValueChanged = RefreshMaterialDebug
+                    });
+                if (data.GetMaterialDebugSamplerOverride().GetFlag(SamplerOverrideFlags.MipBias))
+                {
+                    list.Add(new DebugUI.Container
+                    {
+                        children =
+                        {
+                            new DebugUI.FloatField
+                            {
+                                displayName = "Debug Override Material Mip Bias",
+                                getter = () => data.GetMaterialDebugSamplerOverride().mipBias,
+                                setter = value => data.GetMaterialDebugSamplerOverride().mipBias = value
+                            } ,
+                        }
+                    });
+                }
+
+                list.Add(
+                    new DebugUI.BoolField
+                    {
+                        displayName = "Override Material Texture Filter",
+                        getter = ()      => data.GetMaterialDebugSamplerOverride().GetFlag(SamplerOverrideFlags.FilterMode),
+                        setter = (value) => data.GetMaterialDebugSamplerOverride().SetFlag(SamplerOverrideFlags.FilterMode, value),
+                        onValueChanged = RefreshMaterialDebug
+                    });
+                if (data.GetMaterialDebugSamplerOverride().GetFlag(SamplerOverrideFlags.FilterMode))
+                {
+                    list.Add(new DebugUI.Container
+                    {
+                        children =
+                        {
+                            new DebugUI.EnumField
+                            {
+                                displayName = "Debug Override Material Filter Mode",
+                                getter = () => (int)data.GetMaterialDebugSamplerOverride().filterMode,
+                                setter = value => data.GetMaterialDebugSamplerOverride().filterMode = (FilterMode)value,
+                                autoEnum = typeof(FilterMode),
+                                getIndex = () => data.filterModeOverrideIndex, setIndex = value => { data.ResetExclusiveEnumIndices(); data.filterModeOverrideIndex = value; } }
+                        }
+                    });
+                }
+            }
+
 
             m_DebugMaterialItems = list.ToArray();
             var panel = DebugManager.instance.GetPanel(k_PanelMaterials, true);
