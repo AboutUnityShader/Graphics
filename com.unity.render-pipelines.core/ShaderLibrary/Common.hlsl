@@ -166,6 +166,11 @@
 #define SV_POSITION_QUALIFIERS
 #define DEPTH_OFFSET_SEMANTIC SV_Depth
 
+#if defined(ENABLE_RENDER_PIPELINE_GLOBAL_MIP_BIAS)
+//must be defined by the render pipeline.
+float GetGlobalRenderPipelineMipBias();
+#endif
+
 // Include language header
 #if defined (SHADER_API_GAMECORE)
 #include "Packages/com.unity.render-pipelines.gamecore/ShaderLibrary/API/GameCore.hlsl"

@@ -46,6 +46,10 @@ namespace UnityEngine.Rendering.HighDefinition
                 || camera.cameraType == CameraType.SceneView;
 #endif
 
+            hdCamera.GlobalMipBias = m_CurrentDebugDisplaySettings.data.UseDebugGlobalMipBiasOverride()
+                ? m_CurrentDebugDisplaySettings.data.GetDebugGlobalMipBiasOverride()
+                : 0.0f;
+
             // Set the default color buffer format for full screen debug rendering
             GraphicsFormat fullScreenDebugFormat = GraphicsFormat.R16G16B16A16_SFloat;
             if (aovRequest.isValid && aovRequest.overrideRenderFormat)

@@ -99,7 +99,12 @@
 #define TEXTURECUBE_SHADOW_ARGS(textureName, samplerName)       textureName, samplerName
 #define TEXTURECUBE_ARRAY_SHADOW_ARGS(textureName, samplerName) textureName, samplerName
 
+#define ENABLE_RENDER_PIPELINE_GLOBAL_MIP_BIAS
+#if defined(ENABLE_RENDER_PIPELINE_GLOBAL_MIP_BIAS)
+#define SAMPLE_TEXTURE2D(textureName, samplerName, coord2)                               textureName.SampleBias(samplerName, coord2, GetGlobalRenderPipelineMipBias())
+#else
 #define SAMPLE_TEXTURE2D(textureName, samplerName, coord2)                               textureName.Sample(samplerName, coord2)
+#endif
 #define SAMPLE_TEXTURE2D_LOD(textureName, samplerName, coord2, lod)                      textureName.SampleLevel(samplerName, coord2, lod)
 #define SAMPLE_TEXTURE2D_BIAS(textureName, samplerName, coord2, bias)                    textureName.SampleBias(samplerName, coord2, bias)
 #define SAMPLE_TEXTURE2D_GRAD(textureName, samplerName, coord2, dpdx, dpdy)              textureName.SampleGrad(samplerName, coord2, dpdx, dpdy)
