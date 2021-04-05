@@ -16,22 +16,6 @@ class SetTextureOverridePass : CustomPass
 
     protected override void Execute(CustomPassContext ctx)
     {
-        var overrideSelection = ctx.hdCamera.camera.GetComponentInParent<SamplerOverrideSelection>();
-        var materialOverrides = new MaterialSamplerOverride()
-        {
-            flags = SamplerOverrideFlags.None
-        };
-
-        if (overrideSelection != null)
-        {
-            materialOverrides.SetFlag(SamplerOverrideFlags.MipBias, overrideSelection.OverrideMipBias);
-            materialOverrides.mipBias = overrideSelection.MipBiasOverride;
-
-            materialOverrides.SetFlag(SamplerOverrideFlags.FilterMode, overrideSelection.OverrideFilter);
-            materialOverrides.filterMode = overrideSelection.FilterOverride;
-        }
-
-        ctx.cmd.SetMaterialSamplerOverride(materialOverrides);
     }
 
     protected override void Cleanup()

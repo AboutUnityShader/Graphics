@@ -302,6 +302,8 @@ namespace UnityEngine.Rendering.HighDefinition
         // XR multipass and instanced views are supported (see XRSystem)
         internal XRPass xr { get; private set; }
 
+        internal float GlobalMipBias { set; get; } = 0.0f;
+
         internal float deltaTime => time - lastTime;
 
         // Non oblique projection matrix (RHS)
